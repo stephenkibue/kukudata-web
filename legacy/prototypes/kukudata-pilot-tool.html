@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KukuData — Poultry Field Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F1ECD8;
+    --surface: #FFFDF6;
+    --surface-2: #E9E2C8;
+    --ink: #24301F;
+    --ink-soft: #58614F;
+    --primary: #3D6B4A;
+    --primary-dark: #274A32;
+    --primary-tint: #E3EEE3;
+    --accent: #E8A93A;
+    --accent-dark: #B9821F;
+    --teal: #1F6F6B;
+    --teal-tint: #E1F0EF;
+    --danger: #B3261E;
+    --danger-tint: #FBE7E5;
+    --line: #DCD3B2;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 2px 10px rgba(36,48,31,0.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+  h1, h2, h3, .heading {
+    font-family: 'Baloo 2', sans-serif;
+    color: var(--primary-dark);
+    margin: 0;
+  }
+  #app {
+    width: 100%;
+    max-width: 460px;
+    min-height: 100vh;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .topbar {
+    background: var(--primary);
+    color: #fff;
+    padding: 18px 20px 22px;
+    border-radius: 0 0 22px 22px;
+    box-shadow: var(--shadow);
+  }
+  .topbar-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Baloo 2', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    color: #fff;
+  }
+  .brand-mark {
+    width: 34px; height: 34px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .lang-toggle {
+    display: flex;
+    background: rgba(255,255,255,0.18);
+    border-radius: 20px;
+    padding: 3px;
+  }
+  .lang-toggle button {
+    border: none;
+    background: transparent;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 16px;
+    cursor: pointer;
+  }
+  .lang-toggle button.active {
+    background: #fff;
+    color: var(--primary-dark);
+  }
+  .subtitle {
+    color: rgba(255,255,255,0.85);
+    font-size: 13px;
+    margin-top: 6px;
+  }
+  .content {
+    flex: 1;
+    padding: 18px 18px 100px;
+  }
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+    border: 1px solid var(--line);
+  }
+  .field-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 6px;
+    display: block;
+  }
+  input, select, textarea {
+    width: 100%;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    padding: 11px 12px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+    border-color: var(--primary);
+  }
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    border-radius: var(--radius-sm);
+    border: none;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    text-align: center;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:active { background: var(--primary-dark); }
+  .btn-accent { background: var(--accent); color: var(--primary-dark); }
+  .btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); }
+  .btn-danger { background: var(--danger-tint); color: var(--danger); }
+  .btn-row { display: flex; gap: 10px; }
+  .btn-row .btn { flex: 1; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .flock-card {
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+    padding: 16px;
+    margin-bottom: 14px;
+    cursor: pointer;
+  }
+  .flock-card:active { transform: scale(0.99); }
+  .flock-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .flock-name { font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 17px; color: var(--primary-dark); }
+  .breed-pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 20px;
+    background: var(--teal-tint);
+    color: var(--teal);
+    margin-top: 4px;
+  }
+  .stage-track { display: flex; align-items: center; margin: 14px 0 10px; }
+  .stage-dot {
+    width: 11px; height: 11px; border-radius: 50%;
+    background: var(--line);
+    flex-shrink: 0;
+  }
+  .stage-dot.done { background: var(--primary); }
+  .stage-dot.current { background: var(--accent); box-shadow: 0 0 0 4px rgba(232,169,58,0.25); }
+  .stage-line { flex: 1; height: 2px; background: var(--line); }
+  .stage-line.done { background: var(--primary); }
+  .stage-labels { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--ink-soft); margin-bottom: 12px; }
+  .vax-badge {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px; border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 600;
+  }
+  .vax-badge.ok { background: var(--primary-tint); color: var(--primary-dark); }
+  .vax-badge.due { background: #FCF1DA; color: var(--accent-dark); }
+  .vax-badge.overdue { background: var(--danger-tint); color: var(--danger); }
+  .stat-row { display: flex; justify-content: space-between; margin-top: 10px; font-size: 13px; }
+  .stat-row b { font-family: 'Baloo 2', sans-serif; font-size: 15px; color: var(--primary-dark); }
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--ink-soft);
+  }
+  .empty-state .emoji { font-size: 40px; margin-bottom: 10px; }
+  .nav {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    max-width: 460px;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    display: flex;
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    box-shadow: 0 -2px 10px rgba(36,48,31,0.08);
+  }
+  .nav-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 2px;
+    font-family: 'Inter', sans-serif;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    cursor: pointer;
+    border-radius: 10px;
+  }
+  .nav-btn .icon { font-size: 19px; }
+  .nav-btn.active { color: var(--primary); background: var(--primary-tint); }
+  .row-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+  .log-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13.5px;
+  }
+  .log-item:last-child { border-bottom: none; }
+  .log-date { font-weight: 700; color: var(--primary-dark); font-family: 'Baloo 2', sans-serif; }
+  .back-link {
+    display: inline-flex; align-items: center; gap: 4px;
+    color: var(--primary); font-weight: 600; font-size: 13px;
+    background: none; border: none; cursor: pointer; padding: 0 0 14px;
+  }
+  .banner {
+    background: var(--teal-tint);
+    color: var(--teal);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 12.5px;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  .admin-link {
+    text-align: center;
+    font-size: 11px;
+    color: var(--ink-soft);
+    padding: 6px 0 2px;
+    background: none;
+    border: none;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .toast {
+    position: fixed;
+    bottom: 78px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--primary-dark);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: var(--shadow);
+    z-index: 50;
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+    max-width: 90%;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; }
+  .section-title { font-size: 18px; margin-bottom: 12px; }
+  .helper-text { font-size: 12px; color: var(--ink-soft); margin: -8px 0 14px; }
+  table.admin-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.admin-table th, table.admin-table td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); }
+  table.admin-table th { color: var(--ink-soft); font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STR = {
+  en: {
+    appName: "KukuData",
+    tagline: "Every bird, every day, tracked.",
+    welcomeTitle: "Welcome",
+    welcomeSub: "Enter your details to start tracking your flock.",
+    yourName: "Your name",
+    phone: "Phone number",
+    location: "Farm location (area/town)",
+    continue: "Continue",
+    hiFarmer: "Habari",
+    yourFlocks: "Your flocks",
+    addFlock: "+ Add a flock",
+    noFlocks: "No flocks yet",
+    noFlocksSub: "Add your first flock to start tracking.",
+    flockName: "Flock name",
+    flockNamePh: "e.g. House 1, Batch A",
+    breed: "Bird type",
+    layer: "Layers (eggs)",
+    broiler: "Broilers (meat)",
+    kienyeji: "Kienyeji (dual-purpose)",
+    birdCount: "Number of birds",
+    startDate: "Date started (day-old arrival)",
+    saveFlock: "Save flock",
+    daysOld: "days old",
+    stageChick: "Chick",
+    stageGrower: "Grower",
+    stageLayer: "Layer",
+    stageFinisher: "Finisher",
+    nextVax: "Next vaccination",
+    vaxDone: "Up to date",
+    vaxDue: "Due",
+    vaxOverdue: "Overdue",
+    logEntry: "Log entry",
+    logToday: "Log for today",
+    date: "Date",
+    mortality: "Birds died today",
+    eggsCollected: "Eggs collected",
+    weightSample: "Sample weight (kg, avg per bird)",
+    feedGiven: "Feed given (kg)",
+    feedCost: "Feed cost (KES, optional)",
+    notes: "Notes (optional)",
+    saveLog: "Save entry",
+    currentBirds: "Birds remaining",
+    totalMortality: "Total deaths",
+    mortalityRate: "Mortality rate",
+    totalEggs: "Total eggs",
+    totalFeedCost: "Feed spent",
+    viewHistory: "View history",
+    history: "History",
+    noLogs: "No entries logged yet.",
+    back: "Back",
+    home: "Home",
+    log: "Log",
+    flocks: "Flocks",
+    more: "More",
+    savedFlock: "Flock saved!",
+    savedLog: "Entry saved!",
+    selectFlockFirst: "Add a flock first before logging.",
+    switchFarmer: "Switch farmer",
+    vaxScheduleTitle: "Vaccination schedule",
+    vaxNote: "Indicative schedule — always confirm exact timing and vaccine brand with your local vet or agrovet.",
+    admin: "Admin",
+    adminPin: "Enter admin PIN",
+    pinPlaceholder: "PIN",
+    unlock: "Unlock",
+    wrongPin: "Incorrect PIN",
+    adminTitle: "All pilot farmers",
+    noFarmers: "No farmers registered yet.",
+    farmerCol: "Farmer",
+    phoneCol: "Phone",
+    flocksCol: "Flocks",
+    birdsCol: "Birds",
+    deathsCol: "Deaths",
+    eggsCol: "Eggs",
+    required: "Please fill in your name and phone number.",
+    day: "Day",
+    weight: "Weight",
+    checkSymptoms: "Check symptoms",
+    symptomCheckerTitle: "Symptom checker",
+    symptomCheckerSub: "Select everything you're seeing in the flock, then check likely causes.",
+    runCheck: "Check likely causes",
+    noSymptoms: "Select at least one symptom.",
+    resultsTitle: "Possible causes",
+    resultsDisclaimer: "This is a triage aid based on symptom patterns — not a diagnosis. Several diseases share symptoms. Confirm with a vet or agrovet before treating, especially before using any medication.",
+    saveToLog: "Save this result to today's log",
+    savedDiagnosis: "Saved to flock notes",
+    selectedCount: "selected",
+    noMatchFound: "No strong match found for this combination — describe what you're seeing to a vet.",
+  },
+  sw: {
+    appName: "KukuData",
+    tagline: "Kila kuku, kila siku, kufuatiliwa.",
+    welcomeTitle: "Karibu",
+    welcomeSub: "Weka taarifa zako kuanza kufuatilia kundi lako la kuku.",
+    yourName: "Jina lako",
+    phone: "Namba ya simu",
+    location: "Mahali (eneo/mji)",
+    continue: "Endelea",
+    hiFarmer: "Habari",
+    yourFlocks: "Makundi yako",
+    addFlock: "+ Ongeza kundi",
+    noFlocks: "Hakuna kundi bado",
+    noFlocksSub: "Ongeza kundi lako la kwanza kuanza kufuatilia.",
+    flockName: "Jina la kundi",
+    flockNamePh: "mfano: Banda 1, Kundi A",
+    breed: "Aina ya kuku",
+    layer: "Kuku wa mayai",
+    broiler: "Kuku wa nyama (broiler)",
+    kienyeji: "Kienyeji (mayai na nyama)",
+    birdCount: "Idadi ya kuku",
+    startDate: "Tarehe walipoletwa (vifaranga)",
+    saveFlock: "Hifadhi kundi",
+    daysOld: "siku",
+    stageChick: "Kifaranga",
+    stageGrower: "Kukua",
+    stageLayer: "Wa mayai",
+    stageFinisher: "Tayari",
+    nextVax: "Chanjo ijayo",
+    vaxDone: "Iko sawa",
+    vaxDue: "Inahitajika",
+    vaxOverdue: "Imechelewa",
+    logEntry: "Weka rekodi",
+    logToday: "Rekodi ya leo",
+    date: "Tarehe",
+    mortality: "Kuku waliokufa leo",
+    eggsCollected: "Mayai yaliyokusanywa",
+    weightSample: "Uzito wa sampuli (kg, wastani kwa kuku)",
+    feedGiven: "Chakula kilichotolewa (kg)",
+    feedCost: "Gharama ya chakula (KES, si lazima)",
+    notes: "Maelezo (si lazima)",
+    saveLog: "Hifadhi rekodi",
+    currentBirds: "Kuku waliobaki",
+    totalMortality: "Jumla ya vifo",
+    mortalityRate: "Kiwango cha vifo",
+    totalEggs: "Jumla ya mayai",
+    totalFeedCost: "Gharama ya chakula",
+    viewHistory: "Ona historia",
+    history: "Historia",
+    noLogs: "Hakuna rekodi bado.",
+    back: "Rudi",
+    home: "Nyumbani",
+    log: "Rekodi",
+    flocks: "Makundi",
+    more: "Zaidi",
+    savedFlock: "Kundi limehifadhiwa!",
+    savedLog: "Rekodi imehifadhiwa!",
+    selectFlockFirst: "Ongeza kundi kwanza kabla ya kurekodi.",
+    switchFarmer: "Badilisha mkulima",
+    vaxScheduleTitle: "Ratiba ya chanjo",
+    vaxNote: "Ratiba ya dalili tu — hakikisha muda halisi na aina ya chanjo na daktari wako wa mifugo au agrovet.",
+    admin: "Msimamizi",
+    adminPin: "Weka PIN ya msimamizi",
+    pinPlaceholder: "PIN",
+    unlock: "Fungua",
+    wrongPin: "PIN si sahihi",
+    adminTitle: "Wakulima wote wa majaribio",
+    noFarmers: "Hakuna wakulima waliosajiliwa bado.",
+    farmerCol: "Mkulima",
+    phoneCol: "Simu",
+    flocksCol: "Makundi",
+    birdsCol: "Kuku",
+    deathsCol: "Vifo",
+    eggsCol: "Mayai",
+    required: "Tafadhali jaza jina na namba ya simu.",
+    day: "Siku",
+    weight: "Uzito",
+    checkSymptoms: "Angalia dalili",
+    symptomCheckerTitle: "Kikagua dalili",
+    symptomCheckerSub: "Chagua kila unachokiona kwenye kundi, kisha angalia visababishi vinavyowezekana.",
+    runCheck: "Angalia visababishi",
+    noSymptoms: "Chagua angalau dalili moja.",
+    resultsTitle: "Visababishi vinavyowezekana",
+    resultsDisclaimer: "Hii ni msaada wa awali kutokana na mfumo wa dalili — si uchunguzi kamili. Magonjwa kadhaa hufanana kidalili. Thibitisha na daktari wa mifugo au agrovet kabla ya kutibu, hasa kabla ya kutumia dawa yoyote.",
+    saveToLog: "Hifadhi matokeo kwenye rekodi ya leo",
+    savedDiagnosis: "Imehifadhiwa kwenye maelezo ya kundi",
+    selectedCount: "zimechaguliwa",
+    noMatchFound: "Hakuna kisababishi dhahiri kwa mchanganyiko huu — eleza unachokiona kwa daktari wa mifugo.",
+  }
+};
+
+const VAX_SCHEDULE = [
+  { day: 7, en: "Newcastle Disease (HB1) — eye drop", sw: "Kideri (HB1) — tone jichoni" },
+  { day: 14, en: "Gumboro (IBD) — 1st dose", sw: "Gumboro (IBD) — dozi ya 1" },
+  { day: 21, en: "Newcastle Disease (Lasota) — booster", sw: "Kideri (Lasota) — nyongeza" },
+  { day: 28, en: "Gumboro (IBD) — 2nd dose", sw: "Gumboro (IBD) — dozi ya 2" },
+  { day: 35, en: "Fowl Pox — wing web", sw: "Ndui ya kuku — bawani" },
+  { day: 42, en: "Newcastle Disease — booster", sw: "Kideri — nyongeza" },
+];
+const VAX_SCHEDULE_LAYING = [
+  { day: 112, en: "Newcastle Disease — booster (repeat every 3 months)", sw: "Kideri — nyongeza (rudia kila miezi 3)" },
+];
+
+// Symptom -> {disease: weight} knowledge base for the triage/symptom-checker tool.
+// Weights indicate how strongly a symptom points to a disease, not a diagnosis.
+const DISEASE_WEIGHTS = {
+  "Twisted Neck": { "Newcastle Disease": 10, "Vitamin E Deficiency": 5, "Botulism": 4 },
+  "Greenish Diarrhea": { "Newcastle Disease": 6, "Fowl Cholera": 5, "Typhoid": 4 },
+  "Bloody Droppings": { "Coccidiosis": 12 },
+  "Warty Nodules (Head/Comb)": { "Fowl Pox (Dry)": 10 },
+  "Swollen Face/Eyes": { "Infectious Coryza": 8, "Mycoplasmosis": 6, "Avian Influenza": 5 },
+  "Foul Odor from Head": { "Infectious Coryza": 10 },
+  "White/Watery Diarrhea": { "Gumboro (IBD)": 8, "Pullorum": 7 },
+  "Paralysis (One leg forward/back)": { "Marek's Disease": 12 },
+  "Gasping/Coughing": { "Infectious Bronchitis": 7, "Aspergillosis": 6, "Newcastle Disease": 4 },
+  "Soft/Misshapen Eggs": { "Infectious Bronchitis": 9, "Newcastle Disease": 5, "Calcium Deficiency": 4 },
+  "Sudden Death (No symptoms)": { "Fowl Cholera": 10, "Avian Influenza": 10 },
+};
+let selectedSymptoms = new Set();
+let lastDiagnosis = null;
+
+let lang = 'en';
+let farmer = null; // {phone, name, location}
+let flocks = [];   // array of flock objects
+let currentFlockId = null;
+let view = 'welcome'; // welcome | home | addFlock | flockDetail | log | history | admin
+let adminUnlocked = false;
+const ADMIN_PIN = "REDACTED"; // removed from the handoff copy
+
+function t(key) { return STR[lang][key] || key; }
+function uid() { return Math.random().toString(36).slice(2, 9); }
+function todayStr() { return new Date().toISOString().slice(0,10); }
+function daysBetween(d1, d2) { return Math.round((new Date(d2) - new Date(d1)) / 86400000); }
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+async function saveJSON(key, value, shared) {
+  try {
+    return await window.storage.set(key, JSON.stringify(value), shared);
+  } catch (e) { console.error('save error', key, e); return null; }
+}
+async function loadJSON(key, shared) {
+  try {
+    const r = await window.storage.get(key, shared);
+    return r ? JSON.parse(r.value) : null;
+  } catch (e) { return null; }
+}
+
+async function registerFarmer(name, phone, location) {
+  farmer = { phone, name, location, lang };
+  await saveJSON(`farmer:${phone}`, farmer, true);
+  let index = (await loadJSON('farmer_index', true)) || [];
+  if (!index.find(f => f.phone === phone)) {
+    index.push({ phone, name });
+    await saveJSON('farmer_index', index, true);
+  }
+  flocks = (await loadJSON(`flocks:${phone}`, true)) || [];
+  view = 'home';
+  render();
+}
+
+async function loadFarmerByPhone(phone) {
+  const f = await loadJSON(`farmer:${phone}`, true);
+  if (f) {
+    farmer = f;
+    lang = f.lang || 'en';
+    flocks = (await loadJSON(`flocks:${phone}`, true)) || [];
+    view = 'home';
+  }
+  render();
+}
+
+async function saveFlocksList() {
+  await saveJSON(`flocks:${farmer.phone}`, flocks, true);
+}
+
+function stageForFlock(flock) {
+  const age = daysBetween(flock.startDate, todayStr());
+  if (flock.breed === 'broiler') {
+    if (age < 14) return 0;
+    if (age < 28) return 1;
+    return 2; // finisher (index mapped differently, handled in render)
+  } else {
+    if (age < 14) return 0;
+    if (age < 56) return 1;
+    return 2; // layer
+  }
+}
+
+function nextVaccine(flock) {
+  const age = daysBetween(flock.startDate, todayStr());
+  const schedule = flock.breed === 'broiler' ? VAX_SCHEDULE : VAX_SCHEDULE.concat(VAX_SCHEDULE_LAYING);
+  let next = null;
+  for (const v of schedule) {
+    if (v.day >= age - 3) { next = v; break; }
+  }
+  if (!next) return null;
+  const diff = next.day - age;
+  let status = 'ok';
+  if (diff <= 0) status = 'overdue';
+  else if (diff <= 3) status = 'due';
+  return { ...next, diff, status };
+}
+
+async function getLogs(flockId) {
+  return (await loadJSON(`logs:${farmer.phone}:${flockId}`, true)) || [];
+}
+async function addLog(flockId, entry) {
+  const logs = await getLogs(flockId);
+  logs.push(entry);
+  await saveJSON(`logs:${farmer.phone}:${flockId}`, logs, true);
+}
+
+function flockTotals(logs) {
+  let mortality = 0, eggs = 0, feedCost = 0, feedKg = 0;
+  for (const l of logs) {
+    mortality += Number(l.mortality || 0);
+    eggs += Number(l.eggs || 0);
+    feedCost += Number(l.feedCost || 0);
+    feedKg += Number(l.feedKg || 0);
+  }
+  return { mortality, eggs, feedCost, feedKg };
+}
+
+// ---------- RENDER ----------
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = topbarHTML() + '<div class="content" id="content"></div>' + (view !== 'welcome' && view !== 'admin' ? navHTML() : '');
+  const content = document.getElementById('content');
+
+  if (view === 'welcome') content.innerHTML = welcomeView();
+  else if (view === 'home') content.innerHTML = homeView();
+  else if (view === 'addFlock') content.innerHTML = addFlockView();
+  else if (view === 'flockDetail') content.innerHTML = flockDetailView();
+  else if (view === 'logForm') content.innerHTML = logFormView();
+  else if (view === 'history') content.innerHTML = historyView();
+  else if (view === 'admin') content.innerHTML = adminView();
+  else if (view === 'symptomCheck') content.innerHTML = symptomCheckView();
+  else if (view === 'diagnosisResults') content.innerHTML = diagnosisResultsView();
+
+  attachHandlers();
+  if (view === 'flockDetail') renderVaxAsync();
+  if (view === 'history') renderHistoryAsync();
+  if (view === 'admin' && adminUnlocked) renderAdminAsync();
+}
+
+function topbarHTML() {
+  return `
+  <div class="topbar">
+    <div class="topbar-row">
+      <div class="brand"><div class="brand-mark">🐔</div>${t('appName')}</div>
+      <div class="lang-toggle">
+        <button data-lang="en" class="${lang==='en'?'active':''}">EN</button>
+        <button data-lang="sw" class="${lang==='sw'?'active':''}">SW</button>
+      </div>
+    </div>
+    <div class="subtitle">${farmer ? (t('hiFarmer') + ', ' + farmer.name) : t('tagline')}</div>
+  </div>`;
+}
+
+function navHTML() {
+  const items = [
+    ['home','🏠', t('home')],
+    ['flocks','🐣', t('flocks')],
+    ['admin','⚙️', t('more')],
+  ];
+  return `<div class="nav">
+    ${items.map(([v,icon,label]) => `
+      <button class="nav-btn ${view===v || (v==='flocks'&&view==='addFlock')?'active':''}" data-nav="${v}">
+        <span class="icon">${icon}</span>${label}
+      </button>`).join('')}
+  </div>`;
+}
+
+function welcomeView() {
+  return `
+  <div class="card">
+    <h2 class="section-title">${t('welcomeTitle')}</h2>
+    <p class="helper-text" style="margin-top:-4px">${t('welcomeSub')}</p>
+    <label class="field-label">${t('yourName')}</label>
+    <input id="in-name" type="text" placeholder="${t('yourName')}">
+    <label class="field-label">${t('phone')}</label>
+    <input id="in-phone" type="tel" placeholder="07XX XXX XXX">
+    <label class="field-label">${t('location')}</label>
+    <input id="in-location" type="text" placeholder="${t('location')}">
+    <button class="btn btn-primary" id="btn-register">${t('continue')}</button>
+  </div>`;
+}
+
+function homeView() {
+  if (!flocks.length) {
+    return `
+    <div class="empty-state">
+      <div class="emoji">🐣</div>
+      <h3 class="heading">${t('noFlocks')}</h3>
+      <p>${t('noFlocksSub')}</p>
+    </div>
+    <button class="btn btn-accent" data-nav="addFlock">${t('addFlock')}</button>`;
+  }
+  return `
+    <h2 class="section-title">${t('yourFlocks')}</h2>
+    ${flocks.map(f => flockCardHTML(f)).join('')}
+    <button class="btn btn-outline" data-nav="addFlock">${t('addFlock')}</button>
+  `;
+}
+
+function breedLabel(breed) {
+  return breed === 'layer' ? t('layer') : breed === 'broiler' ? t('broiler') : t('kienyeji');
+}
+
+function flockCardHTML(f) {
+  const age = daysBetween(f.startDate, todayStr());
+  return `
+  <div class="flock-card" data-flock="${f.id}">
+    <div class="flock-top">
+      <div>
+        <div class="flock-name">${f.name}</div>
+        <span class="breed-pill">${breedLabel(f.breed)}</span>
+      </div>
+      <div style="text-align:right; font-size:12px; color:var(--ink-soft)">${age} ${t('daysOld')}<br><b style="color:var(--primary-dark)">${f.count}</b> ${t('birdsCol').toLowerCase()}</div>
+    </div>
+  </div>`;
+}
+
+function addFlockView() {
+  return `
+  <button class="back-link" data-nav="home">← ${t('back')}</button>
+  <div class="card">
+    <h2 class="section-title">${t('addFlock')}</h2>
+    <label class="field-label">${t('flockName')}</label>
+    <input id="in-fname" type="text" placeholder="${t('flockNamePh')}">
+    <label class="field-label">${t('breed')}</label>
+    <select id="in-breed">
+      <option value="layer">${t('layer')}</option>
+      <option value="broiler">${t('broiler')}</option>
+      <option value="kienyeji">${t('kienyeji')}</option>
+    </select>
+    <div class="grid-2">
+      <div>
+        <label class="field-label">${t('birdCount')}</label>
+        <input id="in-count" type="number" min="1">
+      </div>
+      <div>
+        <label class="field-label">${t('startDate')}</label>
+        <input id="in-start" type="date" value="${todayStr()}">
+      </div>
+    </div>
+    <button class="btn btn-primary" id="btn-save-flock">${t('saveFlock')}</button>
+  </div>`;
+}
+
+function flockDetailView() {
+  const f = flocks.find(x => x.id === currentFlockId);
+  if (!f) return '';
+  const age = daysBetween(f.startDate, todayStr());
+  const stages = f.breed === 'broiler'
+    ? [t('stageChick'), t('stageGrower'), t('stageFinisher')]
+    : [t('stageChick'), t('stageGrower'), t('stageLayer')];
+  const stageIdx = stageForFlock(f);
+  return `
+  <button class="back-link" data-nav="home">← ${t('back')}</button>
+  <div class="card">
+    <div class="flock-top">
+      <div>
+        <div class="flock-name">${f.name}</div>
+        <span class="breed-pill">${breedLabel(f.breed)}</span>
+      </div>
+      <div style="text-align:right; font-size:12px; color:var(--ink-soft)">${age} ${t('daysOld')}</div>
+    </div>
+    <div class="stage-track">
+      ${stages.map((s,i) => `
+        <div class="stage-dot ${i<stageIdx?'done':i===stageIdx?'current':''}"></div>
+        ${i<stages.length-1?`<div class="stage-line ${i<stageIdx?'done':''}"></div>`:''}
+      `).join('')}
+    </div>
+    <div class="stage-labels">${stages.map(s=>`<span>${s}</span>`).join('')}</div>
+    <div id="vax-slot"></div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-primary" data-log="${f.id}">${t('logToday')}</button>
+    <button class="btn btn-outline" data-history="${f.id}">${t('viewHistory')}</button>
+  </div>
+  <button class="btn btn-danger" style="margin-top:10px" data-symptom-check="${f.id}">🩺 ${t('checkSymptoms')}</button>
+  <div id="totals-slot"></div>
+  `;
+}
+
+async function renderVaxAsync() {
+  const f = flocks.find(x => x.id === currentFlockId);
+  if (!f) return;
+  const slot = document.getElementById('vax-slot');
+  const totalsSlot = document.getElementById('totals-slot');
+  if (!slot) return;
+  const vax = nextVaccine(f);
+  if (vax) {
+    const label = vax.status === 'overdue' ? t('vaxOverdue') : vax.status === 'due' ? t('vaxDue') : t('vaxDone');
+    slot.innerHTML = `<div class="vax-badge ${vax.status}">💉 ${t('nextVax')}: ${lang==='en'?vax.en:vax.sw} — ${label} (${t('day')} ${vax.day})</div>`;
+  } else {
+    slot.innerHTML = `<div class="vax-badge ok">💉 ${t('vaxDone')}</div>`;
+  }
+  const logs = await getLogs(f.id);
+  const totals = flockTotals(logs);
+  const remaining = f.count - totals.mortality;
+  const rate = f.count ? ((totals.mortality / f.count) * 100).toFixed(1) : '0.0';
+  if (totalsSlot) {
+    totalsSlot.innerHTML = `
+    <div class="card">
+      <div class="stat-row"><span>${t('currentBirds')}</span><b>${remaining}</b></div>
+      <div class="stat-row"><span>${t('mortalityRate')}</span><b>${rate}%</b></div>
+      ${f.breed !== 'broiler' ? `<div class="stat-row"><span>${t('totalEggs')}</span><b>${totals.eggs}</b></div>` : ''}
+      <div class="stat-row"><span>${t('totalFeedCost')}</span><b>KES ${totals.feedCost}</b></div>
+    </div>`;
+  }
+}
+
+function logFormView() {
+  const f = flocks.find(x => x.id === currentFlockId);
+  if (!f) return '';
+  return `
+  <button class="back-link" data-back-flock="${f.id}">← ${t('back')}</button>
+  <div class="card">
+    <h2 class="section-title">${t('logEntry')} — ${f.name}</h2>
+    <label class="field-label">${t('date')}</label>
+    <input id="log-date" type="date" value="${todayStr()}">
+    <label class="field-label">${t('mortality')}</label>
+    <input id="log-mortality" type="number" min="0" value="0">
+    ${f.breed !== 'broiler' ? `
+    <label class="field-label">${t('eggsCollected')}</label>
+    <input id="log-eggs" type="number" min="0" value="0">` : ''}
+    ${f.breed !== 'layer' ? `
+    <label class="field-label">${t('weightSample')}</label>
+    <input id="log-weight" type="number" step="0.01" min="0">` : ''}
+    <label class="field-label">${t('feedGiven')}</label>
+    <input id="log-feedkg" type="number" step="0.1" min="0">
+    <label class="field-label">${t('feedCost')}</label>
+    <input id="log-feedcost" type="number" min="0">
+    <label class="field-label">${t('notes')}</label>
+    <textarea id="log-notes" rows="2"></textarea>
+    <button class="btn btn-primary" id="btn-save-log" data-flock="${f.id}">${t('saveLog')}</button>
+  </div>`;
+}
+
+function historyView() {
+  const f = flocks.find(x => x.id === currentFlockId);
+  if (!f) return '';
+  return `
+  <button class="back-link" data-back-flock="${f.id}">← ${t('back')}</button>
+  <div class="card">
+    <h2 class="section-title">${t('history')} — ${f.name}</h2>
+    <div id="history-list">${t('noLogs')}</div>
+  </div>`;
+}
+
+async function renderHistoryAsync() {
+  const f = flocks.find(x => x.id === currentFlockId);
+  if (!f) return;
+  const logs = await getLogs(f.id);
+  const list = document.getElementById('history-list');
+  if (!list) return;
+  if (!logs.length) { list.innerHTML = t('noLogs'); return; }
+  list.innerHTML = logs.slice().reverse().map(l => `
+    <div class="log-item" style="flex-direction:column; align-items:stretch;">
+      <div style="display:flex; justify-content:space-between;">
+        <span class="log-date">${l.date}</span>
+        <div style="text-align:right">
+          ${l.mortality > 0 ? `💀 ${l.mortality} &nbsp;` : ''}
+          ${l.eggs ? `🥚 ${l.eggs} &nbsp;` : ''}
+          ${l.weightKg ? `⚖️ ${l.weightKg}kg &nbsp;` : ''}
+          ${l.feedKg ? `🌾 ${l.feedKg}kg` : ''}
+        </div>
+      </div>
+      ${l.notes ? `<div style="font-size:12px; color:var(--ink-soft); margin-top:4px;">📝 ${l.notes}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function symptomCheckView() {
+  const symptoms = Object.keys(DISEASE_WEIGHTS);
+  return `
+  <button class="back-link" data-back-flock="${currentFlockId}">← ${t('back')}</button>
+  <div class="card">
+    <h2 class="section-title">🩺 ${t('symptomCheckerTitle')}</h2>
+    <p class="helper-text" style="margin-top:-4px">${t('symptomCheckerSub')}</p>
+    ${symptoms.map(s => `
+      <label style="display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); font-size:14px;">
+        <input type="checkbox" data-symptom="${s}" ${selectedSymptoms.has(s) ? 'checked' : ''} style="width:18px; height:18px; margin:0;">
+        ${s}
+      </label>
+    `).join('')}
+    <button class="btn btn-primary" style="margin-top:16px" id="btn-run-check">${t('runCheck')} (${selectedSymptoms.size} ${t('selectedCount')})</button>
+  </div>`;
+}
+
+function computeDiagnosis() {
+  const totals = {};
+  selectedSymptoms.forEach(symptom => {
+    const diseaseMap = DISEASE_WEIGHTS[symptom] || {};
+    Object.entries(diseaseMap).forEach(([disease, weight]) => {
+      totals[disease] = (totals[disease] || 0) + weight;
+    });
+  });
+  const ranked = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+  return ranked; // [[disease, score], ...]
+}
+
+function diagnosisResultsView() {
+  const ranked = lastDiagnosis || [];
+  const maxScore = ranked.length ? ranked[0][1] : 1;
+  return `
+  <button class="back-link" data-back-flock="${currentFlockId}">← ${t('back')}</button>
+  <div class="card">
+    <h2 class="section-title">${t('resultsTitle')}</h2>
+    ${!ranked.length ? `<p>${t('noMatchFound')}</p>` : ranked.slice(0, 5).map(([disease, score]) => `
+      <div style="margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:700; color:var(--primary-dark); margin-bottom:4px;">
+          <span>${disease}</span><span>${score}</span>
+        </div>
+        <div style="background:var(--surface-2); border-radius:8px; height:8px; overflow:hidden;">
+          <div style="background:var(--accent); width:${Math.round((score/maxScore)*100)}%; height:100%;"></div>
+        </div>
+      </div>
+    `).join('')}
+    <div class="banner" style="background:var(--danger-tint); color:var(--danger); margin-top:14px;">⚠️ ${t('resultsDisclaimer')}</div>
+    ${ranked.length ? `<button class="btn btn-outline" style="margin-top:10px" id="btn-save-diagnosis">${t('saveToLog')}</button>` : ''}
+  </div>`;
+}
+
+function adminView() {
+  if (!adminUnlocked) {
+    return `
+    <div class="card">
+      <h2 class="section-title">${t('admin')}</h2>
+      <label class="field-label">${t('adminPin')}</label>
+      <input id="admin-pin" type="password" placeholder="${t('pinPlaceholder')}">
+      <button class="btn btn-primary" id="btn-unlock">${t('unlock')}</button>
+      <p id="pin-error" style="color:var(--danger); font-size:12px; margin-top:8px;"></p>
+    </div>
+    <button class="back-link" data-nav="home">← ${t('back')}</button>`;
+  }
+  return `
+  <div class="card">
+    <h2 class="section-title">${t('adminTitle')}</h2>
+    <div id="admin-table-slot">${t('noFarmers')}</div>
+  </div>
+  <button class="back-link" data-nav="home">← ${t('back')}</button>
+  <button class="back-link" id="btn-switch-farmer">↺ ${t('switchFarmer')}</button>
+  `;
+}
+
+async function renderAdminAsync() {
+  const slot = document.getElementById('admin-table-slot');
+  if (!slot) return;
+  const index = (await loadJSON('farmer_index', true)) || [];
+  if (!index.length) { slot.innerHTML = t('noFarmers'); return; }
+  let rows = [];
+  for (const entry of index) {
+    const fl = (await loadJSON(`flocks:${entry.phone}`, true)) || [];
+    let birds = 0, deaths = 0, eggs = 0;
+    for (const flock of fl) {
+      const logs = await getLogsFor(entry.phone, flock.id);
+      const tot = flockTotals(logs);
+      birds += (flock.count - tot.mortality);
+      deaths += tot.mortality;
+      eggs += tot.eggs;
+    }
+    rows.push({ name: entry.name, phone: entry.phone, flockCount: fl.length, birds, deaths, eggs });
+  }
+  slot.innerHTML = `
+  <table class="admin-table">
+    <tr><th>${t('farmerCol')}</th><th>${t('flocksCol')}</th><th>${t('birdsCol')}</th><th>${t('deathsCol')}</th><th>${t('eggsCol')}</th></tr>
+    ${rows.map(r => `<tr><td>${r.name}</td><td>${r.flockCount}</td><td>${r.birds}</td><td>${r.deaths}</td><td>${r.eggs}</td></tr>`).join('')}
+  </table>`;
+}
+
+async function getLogsFor(phone, flockId) {
+  return (await loadJSON(`logs:${phone}:${flockId}`, true)) || [];
+}
+
+// ---------- EVENT HANDLERS ----------
+function attachHandlers() {
+  document.querySelectorAll('[data-lang]').forEach(btn => {
+    btn.onclick = () => { lang = btn.dataset.lang; if (farmer) { farmer.lang = lang; saveJSON(`farmer:${farmer.phone}`, farmer, true); } render(); };
+  });
+  document.querySelectorAll('[data-nav]').forEach(btn => {
+    btn.onclick = () => { view = btn.dataset.nav; if (view === 'admin') adminUnlocked = false; render(); };
+  });
+  document.querySelectorAll('[data-flock]').forEach(el => {
+    el.onclick = () => { currentFlockId = el.dataset.flock; view = 'flockDetail'; render(); };
+  });
+  document.querySelectorAll('[data-log]').forEach(el => {
+    el.onclick = () => { currentFlockId = el.dataset.log; view = 'logForm'; render(); };
+  });
+  document.querySelectorAll('[data-history]').forEach(el => {
+    el.onclick = () => { currentFlockId = el.dataset.history; view = 'history'; render(); };
+  });
+  document.querySelectorAll('[data-back-flock]').forEach(el => {
+    el.onclick = () => { currentFlockId = el.dataset.backFlock; view = 'flockDetail'; render(); };
+  });
+
+  const btnRegister = document.getElementById('btn-register');
+  if (btnRegister) btnRegister.onclick = async () => {
+    const name = document.getElementById('in-name').value.trim();
+    const phone = document.getElementById('in-phone').value.trim();
+    const location = document.getElementById('in-location').value.trim();
+    if (!name || !phone) { showToast(t('required')); return; }
+    const existing = await loadJSON(`farmer:${phone}`, true);
+    if (existing) { await loadFarmerByPhone(phone); }
+    else { await registerFarmer(name, phone, location); }
+  };
+
+  const btnSaveFlock = document.getElementById('btn-save-flock');
+  if (btnSaveFlock) btnSaveFlock.onclick = async () => {
+    const name = document.getElementById('in-fname').value.trim();
+    const breed = document.getElementById('in-breed').value;
+    const count = Number(document.getElementById('in-count').value);
+    const start = document.getElementById('in-start').value;
+    if (!name || !count || !start) { showToast(t('required')); return; }
+    const flock = { id: uid(), name, breed, count, startDate: start };
+    flocks.push(flock);
+    await saveFlocksList();
+    showToast(t('savedFlock'));
+    view = 'home';
+    render();
+  };
+
+  const btnSaveLog = document.getElementById('btn-save-log');
+  if (btnSaveLog) btnSaveLog.onclick = async () => {
+    const flockId = btnSaveLog.dataset.flock;
+    const entry = {
+      date: document.getElementById('log-date').value,
+      mortality: Number(document.getElementById('log-mortality').value || 0),
+      eggs: document.getElementById('log-eggs') ? Number(document.getElementById('log-eggs').value || 0) : 0,
+      weightKg: document.getElementById('log-weight') ? Number(document.getElementById('log-weight').value || 0) : 0,
+      feedKg: Number(document.getElementById('log-feedkg').value || 0),
+      feedCost: Number(document.getElementById('log-feedcost').value || 0),
+      notes: document.getElementById('log-notes').value.trim(),
+    };
+    await addLog(flockId, entry);
+    showToast(t('savedLog'));
+    currentFlockId = flockId;
+    view = 'flockDetail';
+    render();
+  };
+
+  const btnUnlock = document.getElementById('btn-unlock');
+  if (btnUnlock) btnUnlock.onclick = () => {
+    const pin = document.getElementById('admin-pin').value;
+    if (pin === ADMIN_PIN) { adminUnlocked = true; render(); }
+    else { document.getElementById('pin-error').textContent = t('wrongPin'); }
+  };
+
+  const btnSwitch = document.getElementById('btn-switch-farmer');
+  if (btnSwitch) btnSwitch.onclick = () => { farmer = null; flocks = []; view = 'welcome'; render(); };
+
+  document.querySelectorAll('[data-symptom-check]').forEach(el => {
+    el.onclick = () => { currentFlockId = el.dataset.symptomCheck; selectedSymptoms = new Set(); lastDiagnosis = null; view = 'symptomCheck'; render(); };
+  });
+
+  document.querySelectorAll('[data-symptom]').forEach(el => {
+    el.onchange = () => {
+      if (el.checked) selectedSymptoms.add(el.dataset.symptom);
+      else selectedSymptoms.delete(el.dataset.symptom);
+      render();
+    };
+  });
+
+  const btnRunCheck = document.getElementById('btn-run-check');
+  if (btnRunCheck) btnRunCheck.onclick = () => {
+    if (!selectedSymptoms.size) { showToast(t('noSymptoms')); return; }
+    lastDiagnosis = computeDiagnosis();
+    view = 'diagnosisResults';
+    render();
+  };
+
+  const btnSaveDiagnosis = document.getElementById('btn-save-diagnosis');
+  if (btnSaveDiagnosis) btnSaveDiagnosis.onclick = async () => {
+    const topLine = lastDiagnosis.slice(0, 3).map(([d, s]) => `${d} (${s})`).join(', ');
+    const entry = {
+      date: todayStr(),
+      mortality: 0, eggs: 0, weightKg: 0, feedKg: 0, feedCost: 0,
+      notes: `Symptom check — possible: ${topLine}. Symptoms: ${Array.from(selectedSymptoms).join('; ')}`,
+    };
+    await addLog(currentFlockId, entry);
+    showToast(t('savedDiagnosis'));
+    view = 'flockDetail';
+    render();
+  };
+}
+
+render();
+</script>
+</body>
+</html>

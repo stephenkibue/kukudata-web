@@ -1,0 +1,31 @@
+# KukuData — app configuration
+#
+# This file is committed deliberately. It contains no secrets (those live in
+# .streamlit/secrets.toml, which is gitignored and must stay that way).
+
+[theme]
+# The whole "Brooder Console" design assumes a light background: our CSS
+# hardcodes cream panels, dark-green ink and amber buttons. Without this,
+# Streamlit follows the VIEWER's browser/OS theme — so a farmer on a phone in
+# dark mode got Streamlit's dark chrome underneath our light-theme CSS, which
+# is why buttons went invisible (pale amber text on a near-black background,
+# or dark-on-dark). Pinning the theme makes every farmer see the same app the
+# way it was designed, regardless of their phone settings.
+base = "light"
+primaryColor = "#E8A400"              # yolk  — buttons, focus rings, highlights
+backgroundColor = "#F1F3EC"           # bone  — page background
+secondaryBackgroundColor = "#FBFCF8"  # paper — cards, inputs, expanders
+textColor = "#17241D"                 # ink
+font = "sans serif"
+
+[client]
+# Streamlit Cloud redacts error messages by default, which turned a plain
+# database complaint into "The original error message is redacted". During the
+# pilot we need to see what actually broke. Set this back to "stacktrace" or
+# remove it once real farmers are using the app — farmers should never be
+# shown internals.
+showErrorDetails = "full"
+
+[server]
+# Farmers upload nothing yet; keeping this small limits the blast radius.
+maxUploadSize = 5

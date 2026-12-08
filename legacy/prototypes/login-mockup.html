@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KukuData — sign in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* Early-morning palette — the hour a poultry farmer is actually awake and
+       in the house. Warm low sun rather than the midday blue of the reference. */
+    --dawn-top:#8FBFD9;      /* pale morning sky */
+    --dawn-mid:#F2C879;      /* low sun */
+    --dawn-low:#E8A15C;      /* horizon glow */
+    --earth:#B5764A;         /* red-brown murram soil */
+    --earth-dark:#8A5636;
+    --ink:#231A12;
+    --ink-soft:#6B5949;
+    --paper:#FFFDF8;
+    --line:#E8DCC9;
+    --leaf:#4A7A4E;
+    --accent:#C9502E;        /* comb red, used sparingly for the primary action */
+    --accent-dark:#A63E20;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Outfit',system-ui,sans-serif;
+    color:var(--ink);
+    background:var(--paper);
+    min-height:100vh;
+  }
+
+  .wrap{
+    min-height:100vh;
+    display:grid;
+    grid-template-rows:minmax(220px,34vh) 1fr;
+  }
+
+  /* ---------- the scene ---------- */
+  .scene{position:relative;overflow:hidden;}
+  .scene svg{display:block;width:100%;height:100%;}
+
+  .brandbar{
+    position:absolute;top:0;left:0;right:0;
+    display:flex;align-items:center;gap:10px;
+    padding:18px 22px;
+    z-index:3;
+  }
+  .mark{
+    width:36px;height:36px;border-radius:11px;
+    background:rgba(255,253,248,.92);
+    display:grid;place-items:center;
+    box-shadow:0 2px 10px rgba(35,26,18,.18);
+  }
+  .wordmark{
+    font-family:'Fraunces',Georgia,serif;
+    font-weight:700;font-size:20px;letter-spacing:-.01em;
+    color:#fff;
+    text-shadow:0 1px 8px rgba(35,26,18,.35);
+  }
+
+  /* ---------- the card ---------- */
+  .panel{
+    position:relative;
+    margin-top:-30px;
+    background:var(--paper);
+    border-radius:30px 30px 0 0;
+    padding:34px 24px 44px;
+    z-index:4;
+    box-shadow:0 -10px 30px rgba(35,26,18,.10);
+  }
+  .panel-inner{max-width:400px;margin:0 auto;}
+
+  h1{
+    font-family:'Fraunces',Georgia,serif;
+    font-weight:600;
+    font-size:30px;
+    line-height:1.15;
+    letter-spacing:-.015em;
+    margin:0 0 6px;
+  }
+  .sub{
+    color:var(--ink-soft);
+    font-size:15px;
+    margin:0 0 26px;
+    line-height:1.5;
+  }
+
+  /* segmented control — replaces the radio buttons */
+  .seg{
+    display:grid;grid-template-columns:1fr 1fr;
+    background:#F4EDE1;
+    border-radius:14px;
+    padding:4px;
+    margin-bottom:24px;
+  }
+  .seg button{
+    appearance:none;border:0;background:transparent;cursor:pointer;
+    font-family:inherit;font-size:15px;font-weight:600;
+    color:var(--ink-soft);
+    padding:11px 8px;border-radius:11px;
+    transition:background .18s,color .18s,box-shadow .18s;
+  }
+  .seg button[aria-selected="true"]{
+    background:var(--paper);
+    color:var(--ink);
+    box-shadow:0 1px 4px rgba(35,26,18,.12);
+  }
+
+  label{
+    display:block;
+    font-size:13.5px;font-weight:600;
+    color:var(--ink-soft);
+    margin:0 0 7px;
+  }
+  .field{margin-bottom:18px;}
+  input{
+    width:100%;
+    font-family:inherit;font-size:16.5px;   /* 16px+ stops iOS zooming on focus */
+    color:var(--ink);
+    background:#FBF6EC;
+    border:1.5px solid var(--line);
+    border-radius:14px;
+    padding:15px 16px;                       /* tall enough for a thumb */
+    transition:border-color .15s,box-shadow .15s,background .15s;
+  }
+  input::placeholder{color:#B3A493;}
+  input:focus{
+    outline:none;
+    background:var(--paper);
+    border-color:var(--accent);
+    box-shadow:0 0 0 4px rgba(201,80,46,.13);
+  }
+  .hint{font-size:13px;color:var(--ink-soft);margin:-10px 0 18px;}
+
+  .cta{
+    width:100%;
+    appearance:none;border:0;cursor:pointer;
+    font-family:inherit;font-size:16.5px;font-weight:700;
+    color:#fff;
+    background:var(--accent);
+    border-radius:15px;
+    padding:16px;
+    box-shadow:0 3px 0 var(--accent-dark);
+    transition:transform .1s,box-shadow .1s,background .15s;
+  }
+  .cta:hover{background:var(--accent-dark);}
+  .cta:active{transform:translateY(3px);box-shadow:0 0 0 var(--accent-dark);}
+  .cta:focus-visible,.seg button:focus-visible,input:focus-visible{
+    outline:3px solid var(--ink);outline-offset:2px;
+  }
+
+  .foot{
+    text-align:center;font-size:14px;color:var(--ink-soft);
+    margin:20px 0 0;
+  }
+  .foot a{color:var(--accent);font-weight:600;text-decoration:none;}
+  .foot a:hover{text-decoration:underline;}
+
+  @media (min-width:760px){
+    .wrap{grid-template-rows:minmax(300px,42vh) 1fr;}
+    h1{font-size:36px;}
+    .panel{margin-top:-40px;padding:44px 24px 60px;border-radius:38px 38px 0 0;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ======== illustrated scene: dawn, chicken house, birds ======== -->
+  <div class="scene">
+    <div class="brandbar">
+      <div class="mark">
+        <svg width="22" height="22" viewBox="0 0 200 200" aria-hidden="true">
+          <rect x="38" y="120" width="12" height="18" rx="4" fill="#E8A15C"/>
+          <rect x="53" y="104" width="12" height="34" rx="4" fill="#E8A15C"/>
+          <rect x="68" y="86" width="12" height="52" rx="4" fill="#E8A15C"/>
+          <ellipse cx="98" cy="118" rx="44" ry="35" fill="#231A12"/>
+          <circle cx="146" cy="90" r="21" fill="#231A12"/>
+          <circle cx="133" cy="68" r="6.5" fill="#C9502E"/>
+          <circle cx="144" cy="63" r="7.5" fill="#C9502E"/>
+          <circle cx="155" cy="68" r="6.5" fill="#C9502E"/>
+          <polygon points="165,87 180,91 165,98" fill="#E8A15C"/>
+        </svg>
+      </div>
+      <span class="wordmark">KukuData</span>
+    </div>
+
+    <svg viewBox="0 0 900 320" preserveAspectRatio="xMidYMax slice" role="img"
+         aria-label="Dawn over a poultry farm: hens and chicks feeding outside an open chicken house">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"  stop-color="var(--dawn-top)"/>
+          <stop offset="58%" stop-color="var(--dawn-mid)"/>
+          <stop offset="100%" stop-color="var(--dawn-low)"/>
+        </linearGradient>
+        <radialGradient id="sunglow" cx="50%" cy="50%">
+          <stop offset="0%" stop-color="#FFF3D4" stop-opacity=".95"/>
+          <stop offset="100%" stop-color="#FFF3D4" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <rect width="900" height="320" fill="url(#sky)"/>
+      <circle cx="700" cy="176" r="120" fill="url(#sunglow)"/>
+      <circle cx="700" cy="180" r="34" fill="#FFF0CE"/>
+
+      <!-- distant hills -->
+      <path d="M0 196 Q120 156 250 190 T520 184 T760 194 T900 178 L900 320 L0 320Z" fill="#7FA36B" opacity=".55"/>
+      <path d="M0 216 Q170 186 330 214 T650 208 T900 218 L900 320 L0 320Z" fill="#5E8A55" opacity=".7"/>
+
+      <!-- ground -->
+      <path d="M0 236 Q220 224 460 234 T900 230 L900 320 L0 320Z" fill="var(--earth)"/>
+      <path d="M0 258 Q240 248 470 256 T900 252 L900 320 L0 320Z" fill="var(--earth-dark)" opacity=".55"/>
+
+      <!-- chicken house, left -->
+      <g>
+        <rect x="52" y="168" width="150" height="74" rx="5" fill="#F0E2CC"/>
+        <path d="M40 170 L127 128 L214 170 Z" fill="#9C4B34"/>
+        <rect x="86" y="196" width="34" height="46" rx="3" fill="#5E4632"/>
+        <rect x="146" y="192" width="30" height="26" rx="3" fill="#C7B79E"/>
+        <line x1="161" y1="192" x2="161" y2="218" stroke="#8A7A62" stroke-width="2"/>
+        <line x1="146" y1="205" x2="176" y2="205" stroke="#8A7A62" stroke-width="2"/>
+      </g>
+
+      <!-- feed trough -->
+      <g transform="translate(322,246)">
+        <rect x="0" y="0" width="86" height="9" rx="4" fill="#8A6A4A"/>
+        <rect x="6" y="-5" width="74" height="6" rx="3" fill="#D9B77C"/>
+      </g>
+
+      <!-- soft contact shadows so the birds sit on the ground -->
+      <g fill="#6B4128" opacity=".22">
+        <ellipse cx="596" cy="292" rx="42" ry="7"/>
+        <ellipse cx="448" cy="288" rx="32" ry="5.5"/>
+        <ellipse cx="266" cy="284" rx="15" ry="3.5"/>
+        <ellipse cx="304" cy="288" rx="14" ry="3.2"/>
+        <ellipse cx="208" cy="290" rx="14" ry="3.2"/>
+      </g>
+
+      <!-- hen, foreground right -->
+      <g transform="translate(548,196)">
+        <ellipse cx="46" cy="44" rx="44" ry="33" fill="#FBF3E4"/>
+        <ellipse cx="14" cy="40" rx="20" ry="15" fill="#EFE0C9"/>
+        <circle cx="88" cy="22" r="19" fill="#FBF3E4"/>
+        <circle cx="77" cy="3"  r="6" fill="#C9502E"/>
+        <circle cx="87" cy="-1" r="7" fill="#C9502E"/>
+        <circle cx="97" cy="3"  r="6" fill="#C9502E"/>
+        <polygon points="105,20 120,24 105,30" fill="#E8A15C"/>
+        <path d="M92 36 q3 10 -3 12 q-6 -3 -3 -12Z" fill="#C9502E"/>
+        <circle cx="93" cy="18" r="2.6" fill="#231A12"/>
+        <path d="M38 72 l-3 16 M35 88 l-8 7 M35 88 l7 7" stroke="#8A5636" stroke-width="4.5"
+              stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M60 72 l3 16 M63 88 l-7 7 M63 88 l8 7" stroke="#8A5636" stroke-width="4.5"
+              stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </g>
+
+      <!-- second hen, pecking -->
+      <g transform="translate(410,214)">
+        <ellipse cx="34" cy="34" rx="33" ry="25" fill="#E7C79A"/>
+        <circle cx="64" cy="42" r="14" fill="#E7C79A"/>
+        <circle cx="57" cy="29" r="4.5" fill="#C9502E"/>
+        <circle cx="65" cy="26" r="5" fill="#C9502E"/>
+        <polygon points="76,44 87,48 76,52" fill="#E8A15C"/>
+        <circle cx="69" cy="40" r="2" fill="#231A12"/>
+        <path d="M28 55 l-2 11 M26 66 l-6 5 M26 66 l5 5" stroke="#8A5636" stroke-width="3.5"
+              stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M44 55 l2 11 M46 66 l-5 5 M46 66 l6 5" stroke="#8A5636" stroke-width="3.5"
+              stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </g>
+
+      <!-- chicks -->
+      <g transform="translate(252,262)">
+        <ellipse cx="12" cy="10" rx="12" ry="9.5" fill="#F5D77E"/>
+        <circle cx="24" cy="4" r="7" fill="#F5D77E"/>
+        <polygon points="30,3 36,5 30,7.5" fill="#D98B3F"/>
+        <circle cx="26" cy="2.5" r="1.4" fill="#231A12"/>
+        <path d="M9 19 l-1 6 M17 19 l1 6" stroke="#D98B3F" stroke-width="2.2" stroke-linecap="round"/>
+      </g>
+      <g transform="translate(292,268)">
+        <ellipse cx="11" cy="9" rx="11" ry="8.5" fill="#F5D77E"/>
+        <circle cx="21" cy="3" r="6.4" fill="#F5D77E"/>
+        <polygon points="27,2 32,4 27,6" fill="#D98B3F"/>
+        <circle cx="23" cy="1.6" r="1.3" fill="#231A12"/>
+        <path d="M8 17 l-1 5 M15 17 l1 5" stroke="#D98B3F" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      <g transform="translate(198,270)">
+        <ellipse cx="11" cy="9" rx="11" ry="8.5" fill="#EFCB6A"/>
+        <circle cx="1" cy="3" r="6.4" fill="#EFCB6A"/>
+        <polygon points="-5,2 -10,4 -5,6" fill="#D98B3F"/>
+        <circle cx="-1" cy="1.6" r="1.3" fill="#231A12"/>
+        <path d="M8 17 l-1 5 M15 17 l1 5" stroke="#D98B3F" stroke-width="2" stroke-linecap="round"/>
+      </g>
+
+      <!-- scattered grain -->
+      <g fill="#D9B77C" opacity=".9">
+        <circle cx="336" cy="272" r="2.2"/><circle cx="352" cy="278" r="2"/>
+        <circle cx="368" cy="270" r="2.3"/><circle cx="384" cy="277" r="2"/>
+        <circle cx="318" cy="279" r="2"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- ======== the form ======== -->
+  <div class="panel">
+    <div class="panel-inner">
+      <h1>Good morning.</h1>
+      <p class="sub">Sign in to check on your birds.</p>
+
+      <div class="seg" role="tablist" aria-label="Who is signing in">
+        <button role="tab" aria-selected="true">I'm a farmer</button>
+        <button role="tab" aria-selected="false">I run the farm</button>
+      </div>
+
+      <div class="field">
+        <label for="phone">Phone number</label>
+        <input id="phone" type="tel" inputmode="numeric" placeholder="0712 345 678" value="0712 967 422">
+      </div>
+
+      <div class="field">
+        <label for="pw">Password</label>
+        <input id="pw" type="password" placeholder="Your password" value="passwordhere">
+      </div>
+
+      <button class="cta">Sign in</button>
+
+      <p class="foot">First time here? <a href="#">Create an account</a></p>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

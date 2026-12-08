@@ -1,0 +1,24 @@
+# Secrets and local settings. Never commit these.
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Build output and dependencies
+node_modules/
+dist/
+.netlify/
+*.tsbuildinfo
+coverage/
+
+# Python (legacy app)
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
