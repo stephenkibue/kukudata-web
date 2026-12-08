@@ -19,6 +19,10 @@ Everything else on this page serves that or waits.
 
 Four tabs at the bottom, thumb reach. Nothing in a side menu.
 
+**Phase 1 shows three tabs: Today, Batches, More.** Money appears in phase 3,
+when there is something on it. In phase 1, More holds only language, change
+password and sign out. A tab that says "coming soon" wastes a farmer's tap.
+
 | Tab | Purpose |
 | --- | --- |
 | Today | Today's record for the active batch. The app opens here. |
@@ -57,13 +61,18 @@ Top of screen: batch name, day number, birds alive.
 Then the insight sentence (rules in domain-rules.md), for example:
 "This week each egg cost you KSh 11.50 in feed. You sell at KSh 15."
 
+Then a two-way switch: **Today / Yesterday** (Today selected). Yesterday lets
+a farmer who missed an evening catch up in phase 1. It uses the same form and
+the same rules, and opens filled if yesterday is already saved. Any older date
+waits for "Fix an earlier day" (phase 3).
+
 Then the form. Fields in this order, large, one per row:
 
 | Field | Shown for | Input | Notes |
 | --- | --- | --- | --- |
 | Eggs collected | Layers, Kienyeji | Trays + loose eggs | Stored as a count: trays × 30 + loose |
 | Eggs broken or used at home | Layers, Kienyeji | Count, default 0 | Collapsed behind "Some eggs broken or eaten?" |
-| Feed given | All | Kilos, with quick buttons: ½ bag, 1 bag, same as yesterday | Stored in kg |
+| Feed given | All | Kilos, with quick buttons: "Same as yesterday" (main), "+25 kg", "+50 kg" | Stored in kg. The + buttons add to what is typed. Never say "bag": farmers buy 50 and 70 kg bags. |
 | Deaths | All | Stepper, default 0 | |
 | I weighed some birds today | All | Tick, then grams | Weight is stored only when ticked |
 | I sold birds today | All | Tick, then number sold and total KSh received | |
@@ -82,7 +91,11 @@ Then the form. Fields in this order, large, one per row:
 
 - List of open batches: name, bird type, day number, birds alive, last record.
 - "Add a batch": name, bird type (Layers, Broilers, Kienyeji), number of birds,
-  start date. Prices and targets are filled from the defaults for that bird
+  start date, **and the prices the money number depends on**, filled in from
+  the defaults for that bird type so the farmer can correct them on the spot:
+  feed price per 50 kg bag (all types), egg price (Layers, Kienyeji), meat
+  price per kilo (Broilers). Without this, the phase 1 insight sentence would
+  rest on our guess, not the farmer's price. Start date cannot be in the future. Prices and targets are filled from the defaults for that bird
   type and can be changed later. The vaccination schedule is created with it.
 - Manage a batch: rename, correct the bird count or start date, change prices,
   close it (with a closing date), reopen it, delete it.

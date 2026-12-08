@@ -124,7 +124,9 @@ phase 1 is in a farmer's hands.
 0. **Foundation.** Scaffold. Port `reference/calc_reference.py` to
    `src/domain/` and pass every golden case. Netlify config builds.
 1. **The daily loop.** Sign up with consent, sign in, stay signed in. Create a
-   batch. Today's record. One sentence of insight. Practice mode. Deployed.
+   batch, with its prices. Today's record, with a Today / Yesterday switch.
+   Three tabs (Today, Batches, More); Money waits for phase 3. One sentence
+   of insight. Practice mode. Deployed.
 2. **Works without signal.** Offline outbox for the daily record. Installable.
 3. **The rest of the farmer app.** Fix an earlier day. Vaccinations due.
    Costs and profit. Edit, close, reopen, delete a batch. Export records.

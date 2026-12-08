@@ -153,12 +153,16 @@ One sentence on Today. Pick the first rule that applies.
 | --- | --- | --- |
 | Layers, Kienyeji | 7-day cost per egg available, egg price set | "This week each egg cost you KSh {cost} in feed. You sell at KSh {price}." |
 | Layers, Kienyeji | 7-day cost available, no egg price | "This week each egg cost you KSh {cost} in feed. Add your egg price to compare." |
-| Layers, Kienyeji | Not enough records this week | "Record 3 days this week to see what each egg costs you." |
+| Layers, Kienyeji | Records on 3 or more of the last 7 days, but no saleable eggs in them (young hens not laying yet) | "No eggs yet. This week's feed cost you KSh {feed}." `{feed}` is the feed cost of those 7 days. |
+| Layers, Kienyeji | Not enough records this week (fewer than 3 of the last 7 days) | "Record 3 days this week to see what each egg costs you." |
 | Broilers | FCR available | "Your birds are using {fcr} kg of feed for each kg they gain. Your target is {target}." |
 | Broilers | No weight yet | "Weigh a few birds to see how well your feed is working." |
 | Any | Mortality % above target | Add: "{deaths} birds lost so far, above your {target}% target." |
 
 ## Validation: what blocks a save
+
+Every code below blocks the save except `weight_looks_like_kilos`, which asks
+the farmer to confirm.
 
 Codes match `validate_entry` in the reference. `alive` is birds alive before
 this entry.
@@ -171,7 +175,7 @@ this entry.
 | `eggs_exceed_hens` | Laying birds: eggs collected > alive × 1.05 |
 | `eggs_lost_exceed_collected` | Eggs lost > eggs collected |
 | `weight_ticked_but_zero` | "I weighed" ticked and weight is 0 |
-| `weight_looks_like_kilos` | Weight above 0 and below 50 g. Ask: "Did you mean {w × 1000} g?" |
+| `weight_looks_like_kilos` | Weight above 0 and below 50 g. Ask: "Did you mean {w × 1000} g?" **Not a block:** the domain function still returns this code (the golden case needs it), but the screen treats it as a question. The farmer can change the number or confirm it and save, because chicks really weigh 40 to 50 g in their first days. |
 | `sold_exceed_alive` | Birds sold > alive |
 | `sold_without_amount` | Birds sold > 0 and no money recorded |
 | `deaths_plus_sold_exceed_alive` | Deaths + birds sold > alive |

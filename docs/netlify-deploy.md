@@ -72,6 +72,21 @@ What this means in practice:
 
 ## First deploy (steps for Stephen)
 
+**Order matters.** The new app writes columns (eggs broken, consent, created
+date) that exist only after `supabase/migration-09-rebuild.sql` has run. The
+live database does not have them yet. So the first deploys are previews
+against the test database, and production comes last:
+
+1. **Previews first, test database only.** Connect Netlify to the repository
+   (steps below). Set the deploy-preview values of the environment variables
+   to the **test** project. Claude Code opens a draft pull request from its
+   branch; Netlify builds a free preview link for it. Test on your phone.
+2. **Migration 09 on live.** When the preview works, run
+   `migration-09-rebuild.sql` in the **live** project's SQL Editor (it has
+   already passed on the test project). The old Streamlit app keeps working.
+3. **Production once.** Set the production values to the **live** project,
+   then merge the pull request to `main`. One production deploy, 15 credits.
+
 Menu names on Netlify change from time to time. If a label differs, look for
 the closest match.
 
@@ -83,15 +98,20 @@ the closest match.
    Streamlit deploy in October.)
 4. Netlify shows the build settings from `netlify.toml`. Leave them. The
    production branch is `main`.
-5. Before deploying, open the environment variables section and add
-   `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` and `VITE_SUPPORT_PHONE`.
+5. Open the environment variables section and add `VITE_SUPABASE_URL`,
+   `VITE_SUPABASE_ANON_KEY` and `VITE_SUPPORT_PHONE`. For each, give the
+   **deploy previews** context the test project's value. Leave production
+   empty (or set it to the live values only at step 3 of the order above).
    Type or paste them into Netlify's own form. Do not paste them into a chat.
-6. Deploy. The first build takes a minute or two.
-7. The site gets a random address ending in `.netlify.app`. Rename it in the
-   site's domain settings to something like `kukudata.netlify.app` if the name
-   is free.
-8. Open the address on a phone. Sign in with an existing account. The batches
-   created in the old app should be there, because it is the same database.
+6. If Netlify deploys `main` straight away, let it. `main` holds no app yet, so
+   the build fails, and a failed deploy costs no credits.
+7. Open the preview link from the pull request on a phone. Sign up with a new
+   test account. Nothing here touches the live database.
+8. After production goes live (order step 3): rename the site in its domain
+   settings to something like `kukudata.netlify.app` if the name is free, then
+   sign in with an existing account. Batches farmers created themselves in the
+   old app will be there. Batches the operator console created on a farmer's
+   behalf have no owner and will not appear.
 
 ## After the first deploy
 

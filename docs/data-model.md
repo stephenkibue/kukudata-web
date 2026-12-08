@@ -159,6 +159,8 @@ must never reach a browser. So:
 Do not develop against the live project. Ask Stephen to create a second
 Supabase project (for example "kukudata-test"), then run, in order,
 `schema-current.sql` and `migration-09-rebuild.sql` in its SQL Editor, and turn
-"Confirm email" off. Use that project's URL and publishable key in
-`.env.local`. The live project's values go only into Netlify's production
+"Confirm email" off. Put that project's URL and publishable key in the
+cloud session's environment settings (for Claude Code) and in Netlify's
+deploy-preview environment variables. A local `.env.local` works the same way
+on a developer's machine. The live project's values go only into Netlify's production
 environment variables.
